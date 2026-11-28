@@ -229,7 +229,8 @@ class AppLogger:
             logging.INFO,
         )
 
-        self.logger = logging.getLogger("BTC_XAU_V7")
+        ea_name = config.get("ea", "name", default="EA")
+        self.logger = logging.getLogger(ea_name)
         self.logger.setLevel(level)
 
         if self.logger.handlers:
@@ -5565,8 +5566,9 @@ class ExpertAdvisor:
             "=================================================="
         )
 
+        ea_name = self.config.get("ea", "name", default="EA")
         self.logger.info(
-            "BTC_XAU_PROFESSIONAL_V7 START"
+            f"{ea_name.upper()} START"
         )
 
         self.logger.info(
