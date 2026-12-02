@@ -3712,6 +3712,9 @@ class ExecutionEngine:
             if result.retcode == mt5.TRADE_RETCODE_DONE:
                 return True
 
+            if result.retcode == 10025: # TRADE_RETCODE_NO_CHANGES
+                return True
+
             self.logger.warning(
                 f"SL modification failed "
                 f"{symbol} "
