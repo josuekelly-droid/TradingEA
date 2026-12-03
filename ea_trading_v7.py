@@ -3709,10 +3709,9 @@ class ExecutionEngine:
             if result is None:
                 return False
 
-            if result.retcode == mt5.TRADE_RETCODE_DONE:
-                return True
-
-            if result.retcode == 10025: # TRADE_RETCODE_NO_CHANGES
+            if result.retcode in (mt5.TRADE_RETCODE_DONE, 10025):
+                # 10025 = TRADE_RETCODE_NO_CHANGES : le broker considère que
+                # le SL/TP est déjà au bon niveau, on considère comme succès
                 return True
 
             self.logger.warning(
@@ -4455,81 +4454,61 @@ class PositionManager:
         state: PositionState,
         r: float,
     ):
-
         cfg = self.config.get(
             "position_management",
             "breakeven",
             default={},
         )
 
-        if not cfg.get(
-            "enabled",
-            True,
-        ):
+        if not cfg.get("enabled", True):
             return
 
-        activation_r = float(
-            cfg.get(
-                "activation_r",
-                1.0,
-            )
-        )
+        # Si le Break-Even a déjà été appliqué, on ne fait rien (anti-spam)
+        if state.be_hit:
+            return
 
-        offset_r = float(
-            cfg.get(
-                "offset_r",
-                0.10,
-            )
-        )
+        activation_r = float(cfg.get("activation_r", 1.0))
+        offset_r = float(cfg.get("offset_r", 0.10))
 
         if r < activation_r:
             return
 
         if state.direction == BUY:
-
-            new_sl = (
-                state.entry
-                + state.initial_risk
-                * offset_r
-            )
-
-            if (
-                position.sl <= 0
-                or new_sl > position.sl
-            ):
-                if self.execution.modify_position(
-                    position,
-                    new_sl,
-                    position.tp,
-                ):
-                    self.logger.info(
-                        f"{position.symbol}: "
-                        f"BUY BE/LOCK "
-                        f"SL={new_sl}"
-                    )
-
+            new_sl = (state.entry + state.initial_risk * offset_r)
+            should_modify = (position.sl <= 0 or new_sl > position.sl)
         else:
+            new_sl = (state.entry - state.initial_risk * offset_r)
+            should_modify = (position.sl <= 0 or new_sl < position.sl)
 
-            new_sl = (
-                state.entry
-                - state.initial_risk
-                * offset_r
+        if not should_modify:
+            state.be_hit = True
+            self.state.add(state)
+            return
+
+        # Tolérance : si le SL est déjà au bon niveau (à 2 points près), on marque comme hit
+        info = mt5.symbol_info(position.symbol)
+        if info is not None and position.sl > 0:
+            tolerance = safe_float(info.point) * 2
+            if abs(position.sl - new_sl) < tolerance:
+                state.be_hit = True
+                self.state.add(state)
+                self.logger.info(
+                    f"{position.symbol}: BE déjà appliqué (SL={position.sl})"
+                )
+                return
+
+        if self.execution.modify_position(
+            position,
+            new_sl,
+            position.tp,
+        ):
+            state.be_hit = True
+            self.state.add(state)
+            self.logger.info(
+                f"{position.symbol}: "
+                f"{'BUY' if state.direction == BUY else 'SELL'} BE/LOCK "
+                f"SL={new_sl}"
             )
-
-            if (
-                position.sl <= 0
-                or new_sl < position.sl
-            ):
-                if self.execution.modify_position(
-                    position,
-                    new_sl,
-                    position.tp,
-                ):
-                    self.logger.info(
-                        f"{position.symbol}: "
-                        f"SELL BE/LOCK "
-                        f"SL={new_sl}"
-                    )
 
     def manage_trailing(
         self,
