@@ -3923,6 +3923,7 @@ class PositionState:
 
     tp1_hit: bool = False
     tp2_hit: bool = False
+    be_hit: bool = False
 
     created_at: str = ""
 
@@ -4464,7 +4465,7 @@ class PositionManager:
             return
 
         # Si le Break-Even a déjà été appliqué, on ne fait rien (anti-spam)
-        if state.be_hit:
+        if getattr(state, "be_hit", False):
             return
 
         activation_r = float(cfg.get("activation_r", 1.0))
