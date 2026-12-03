@@ -1,25 +1,25 @@
 {
   "positions": {
-    "81524045": {
-      "ticket": 81524045,
-      "symbol": "EURUSD",
-      "direction": -1,
-      "entry": 1.0855,
-      "initial_sl": 1.0875154466418604,
-      "initial_risk": 0.0020154466418604855,
-      "tp1": 1.0834845533581394,
-      "tp2": 1.081469106716279,
-      "tp3": 1.0794536600744185,
-      "initial_volume": 1.77,
-      "tp1_hit": true,
-      "tp2_hit": true,
-      "be_hit": true,
-      "created_at": "2026-12-02T11:00:06.243782+00:00"
+    "82144759": {
+      "ticket": 82144759,
+      "symbol": "XAUUSD",
+      "direction": 1,
+      "entry": 3750.07,
+      "initial_sl": 3674.8250683610127,
+      "initial_risk": 75.24493163898751,
+      "tp1": 3825.694931638988,
+      "tp2": 3901.1298632779753,
+      "tp3": 3976.564794916963,
+      "initial_volume": 0.04,
+      "tp1_hit": false,
+      "tp2_hit": false,
+      "be_hit": false,
+      "created_at": "2026-12-03T16:00:02.934572+00:00"
     }
   },
   "meta": {
-    "last_signal_key": "EURUSD|SELL|2026-12-02 10:00:00+00:00",
-    "last_trade_XAUUSD": "2026-11-24T16:00:02.285513+00:00",
+    "last_signal_key": "XAUUSD|BUY|2026-12-03 15:00:00+00:00",
+    "last_trade_XAUUSD": "2026-12-03T16:00:02.944605+00:00",
     "last_trade_EURUSD": "2026-12-02T11:00:06.251785+00:00"
   }
 }
