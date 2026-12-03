@@ -4814,6 +4814,22 @@ class PositionManager:
             r,
         )
 
+        # NOUVEAU : Re-fetch après Breakeven
+        # car le SL a peut-être changé (BE appliqué).
+        # Ça évite que manage_trailing travaille sur
+        # un SL obsolète.
+        refreshed = mt5.positions_get(
+            ticket=position.ticket
+        )
+
+        if not refreshed:
+            self.state.remove(
+                int(position.ticket)
+            )
+            return
+
+        position = refreshed[0]
+
         self.manage_trailing(
             position,
             state,
@@ -5309,11 +5325,6 @@ class TradingEngine:
             f"Risque={self.config.get('risk_management', 'risk_percent', default=1.0)}%"
         )
 
-        self.state.set_meta(
-            "last_signal_key",
-            key,
-        )
-
         test_mode = bool(
             self.config.get(
                 "ea",
@@ -5331,6 +5342,13 @@ class TradingEngine:
             )
 
             return signal
+
+        # Le signal va être exécuté : on le marque comme traité
+        # SEULEMENT maintenant (après le check test_mode)
+        self.state.set_meta(
+            "last_signal_key",
+            key,
+        )
 
         result = self.execution.send_entry(
             symbol,
