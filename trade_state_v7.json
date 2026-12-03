@@ -15,11 +15,27 @@
       "tp2_hit": false,
       "be_hit": false,
       "created_at": "2026-12-03T16:00:02.934572+00:00"
+    },
+    "82173908": {
+      "ticket": 82173908,
+      "symbol": "EURUSD",
+      "direction": -1,
+      "entry": 1.08183,
+      "initial_sl": 1.0843210036683333,
+      "initial_risk": 0.0024910036683332137,
+      "tp1": 1.0793389963316669,
+      "tp2": 1.0768479926633336,
+      "tp3": 1.0743569889950004,
+      "initial_volume": 1.45,
+      "tp1_hit": false,
+      "tp2_hit": false,
+      "be_hit": false,
+      "created_at": "2026-12-03T17:00:12.660810+00:00"
     }
   },
   "meta": {
-    "last_signal_key": "XAUUSD|BUY|2026-12-03 15:00:00+00:00",
+    "last_signal_key": "EURUSD|SELL|2026-12-03 16:00:00+00:00",
     "last_trade_XAUUSD": "2026-12-03T16:00:02.944605+00:00",
-    "last_trade_EURUSD": "2026-12-02T11:00:06.251785+00:00"
+    "last_trade_EURUSD": "2026-12-03T17:00:12.680843+00:00"
   }
 }
