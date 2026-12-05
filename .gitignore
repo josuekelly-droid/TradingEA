@@ -20,6 +20,13 @@ __pycache__/
 .DS_Store
 Thumbs.dbconfig_v7.json
 trade_state_v8.json
+trade_state_v7.json
 ea_trading_v8.py
 logs/
 config_v8.json
+
+news_lock.json
+news_cooldown_state.json
+
+logs/
+logs/news_updater.log
