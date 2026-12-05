@@ -1293,6 +1293,38 @@ class NewsFilter:
         )
 
         self.last_blackout_end = None
+        self.cooldown_state_path = BASE_DIR / "news_cooldown_state.json"
+
+        saved_state = safe_json_load(
+            self.cooldown_state_path,
+            {},
+        )
+        saved_until = (
+            saved_state.get("cooldown_until")
+            if isinstance(saved_state, dict)
+            else None
+        )
+
+        if saved_until:
+            try:
+                self.last_blackout_end = pd.to_datetime(
+                    saved_until,
+                    utc=True,
+                ).to_pydatetime()
+            except Exception:
+                self.last_blackout_end = None
+
+    def _save_cooldown(self) -> None:
+        if self.last_blackout_end is None:
+            return
+
+        safe_json_save(
+            self.cooldown_state_path,
+            {
+                "cooldown_until": self.last_blackout_end.isoformat(),
+                "updated_at": now_utc().isoformat(),
+            },
+        )
 
     def candidate_paths(self) -> List[Path]:
         paths = [
@@ -1344,76 +1376,52 @@ class NewsFilter:
 
         lock = self._read_lock()
 
-        if not lock:
-            if (
-                self.last_blackout_end
-                and now < self.last_blackout_end
-            ):
-                return (
-                    True,
-                    "POST_NEWS_COOLDOWN",
-                )
+        if lock and bool(lock.get("blackout", False)):
+            end_value = lock.get("blackout_end")
+            explicit_end = None
 
-            return False, ""
+            if end_value:
+                try:
+                    if isinstance(end_value, (int, float)):
+                        explicit_end = datetime.fromtimestamp(
+                            float(end_value),
+                            tz=timezone.utc,
+                        )
+                    else:
+                        explicit_end = pd.to_datetime(
+                            end_value,
+                            utc=True,
+                        ).to_pydatetime()
+                except Exception:
+                    explicit_end = None
 
-        blackout = bool(
-            lock.get("blackout", False)
-        )
-
-        if not blackout:
-            return False, ""
-
-        end_value = lock.get(
-            "blackout_end"
-        )
-
-        explicit_end = None
-
-        if end_value:
-            try:
-                if isinstance(
-                    end_value,
-                    (int, float),
-                ):
-                    explicit_end = datetime.fromtimestamp(
-                        float(end_value),
-                        tz=timezone.utc,
-                    )
-                else:
-                    parsed = pd.to_datetime(
-                        end_value,
-                        utc=True,
-                    )
-
-                    explicit_end = parsed.to_pydatetime()
-
-            except Exception:
-                explicit_end = None
-
-        calculated_end = (
-            now
-            + timedelta(
-                minutes=self.minutes_after
+            # Le updater fournit normalement la fin exacte du blackout.
+            # Le délai local ne sert que si cette date est absente/invalide.
+            blackout_end = explicit_end or (
+                now + timedelta(minutes=self.minutes_after)
             )
-        )
 
-        blackout_end = max(
-            explicit_end or calculated_end,
-            calculated_end,
-        )
-
-        self.last_blackout_end = (
-            blackout_end
-            + timedelta(
+            cooldown_until = blackout_end + timedelta(
                 minutes=self.post_news_cooldown
             )
-        )
 
-        if now < self.last_blackout_end:
-            return (
-                True,
-                "NEWS_LOCK",
-            )
+            if (
+                self.last_blackout_end is None
+                or cooldown_until > self.last_blackout_end
+            ):
+                self.last_blackout_end = cooldown_until
+                self._save_cooldown()
+
+            if now < blackout_end:
+                return True, "NEWS_LOCK"
+
+        # Le cooldown reste actif même lorsque l'updater repasse
+        # blackout à false, et il survit au redémarrage de l'EA.
+        if (
+            self.last_blackout_end is not None
+            and now < self.last_blackout_end
+        ):
+            return True, "POST_NEWS_COOLDOWN"
 
         return False, ""
 
@@ -4883,6 +4891,12 @@ class TradingEngine:
         self.csv = csv_logger
         self.state = state
 
+        # Instance unique : conserve le cooldown entre les analyses de symboles.
+        self.news_filter = NewsFilter(
+            config,
+            logger,
+        )
+
         self.regime_engine = RegimeEngine(
             config,
             logger,
@@ -5069,13 +5083,8 @@ class TradingEngine:
             )
             return None
 
-        news_filter = NewsFilter(
-            self.config,
-            self.logger,
-        )
-
         blocked, news_reason = (
-            news_filter.is_blocked()
+            self.news_filter.is_blocked()
         )
 
         if blocked:
