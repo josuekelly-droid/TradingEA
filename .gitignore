@@ -25,7 +25,6 @@ ea_trading_v8.py
 logs/
 config_v8.json
 
-news_lock.json
 news_cooldown_state.json
 
 logs/
