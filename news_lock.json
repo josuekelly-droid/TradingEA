@@ -1,10 +1,10 @@
 {
-  "blackout": true,
-  "blackout_end": "2026-12-09T15:15:00Z",
-  "event_title": "BOC Rate Statement",
-  "event_time": "2026-12-09T14:45:00Z",
-  "country": "CAD",
+  "blackout": false,
+  "blackout_end": "2026-12-09T17:04:51Z",
+  "event_title": null,
+  "event_time": null,
+  "country": null,
   "status": "OK",
-  "updated_at": "2026-12-09T14:54:51Z",
-  "active_events_count": 2
+  "updated_at": "2026-12-09T17:04:51Z",
+  "active_events_count": 0
 }
