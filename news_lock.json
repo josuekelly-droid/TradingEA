@@ -1,10 +1,10 @@
 {
   "blackout": false,
-  "blackout_end": "2026-12-17T04:24:52Z",
+  "blackout_end": "2026-12-17T17:19:52Z",
   "event_title": null,
   "event_time": null,
   "country": null,
   "status": "OK",
-  "updated_at": "2026-12-17T04:24:52Z",
+  "updated_at": "2026-12-17T17:19:52Z",
   "active_events_count": 0
 }
