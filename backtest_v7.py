@@ -417,7 +417,7 @@ def main():
     ap.add_argument("--start", required=True)
     ap.add_argument("--end", required=True)
     ap.add_argument("--balance", type=float, default=10000.0)
-    ap.add_argument("--symbols", nargs="+", default=["BTCUSD", "XAUUSD"])
+    ap.add_argument("--symbols", nargs="+", default=["BTCUSDT", "XAUUSD"])
     args = ap.parse_args()
 
     bt = Backtester(Path(args.ea).resolve(), Path(args.config).resolve(), parse_dt(args.start), parse_dt(args.end), args.balance)
